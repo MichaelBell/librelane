@@ -3053,3 +3053,38 @@ class DumpRCValues(OpenROADStep):
 
     def get_script_path(self) -> str:
         return os.path.join(get_script_dir(), "openroad", "dump_rc.tcl")
+
+@dataclass
+class ECOReplacement:
+    """
+    :param instance: Instance name to be replaced (regex).
+    :param current_cell: The current cell of the instance to be replaced.
+    :param new_cell: The new cell to replace the current cell with.
+    """
+
+    instance: str
+    current_cell: str
+    new_cell: str
+
+@Step.factory.register()
+class ReplaceECOCell(OpenROADStep):
+    """
+    Replaces instances with matching names of a specified cell with another cell throughout the design.
+    """
+
+    id = "OpenROAD.ReplaceECOCell"
+    name = "Replace ECO Cell"
+
+    inputs = [DesignFormat.ODB]
+    outputs = [DesignFormat.ODB]
+
+    config_vars = OpenROADStep.config_vars + [
+            Variable(
+                "REPLACE_ECO_CELL",
+                Optional[List[ECOReplacement]],
+                "List of ECO replacements to apply",
+            )
+        ]
+
+    def get_script_path(self) -> str:
+        return os.path.join(get_script_dir(), "openroad", "eco_replace.tcl")
